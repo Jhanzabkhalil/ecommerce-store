@@ -12,10 +12,10 @@ class InitialBinding extends Bindings {
   @override
   void dependencies() {
     ConnectionManagerBinding().dependencies();
-    Get.put(HomeController(), permanent: true);
-    Get.put(CartController(), permanent: true);
-    Get.put(CategoriesController(), permanent: true);
-    Get.put(WishlistController(), permanent: true);
-    Get.put(LoginController(), permanent: true);
+    Get.lazyPut(() => HomeController(), fenix: true);
+    Get.lazyPut(() => CartController(), fenix: true);
+    Get.lazyPut(() => CategoriesController(), fenix: true);
+    Get.lazyPut(() => WishlistController(), fenix: true);
+    Get.lazyPut(() => LoginController(), fenix: true);
   }
 }
