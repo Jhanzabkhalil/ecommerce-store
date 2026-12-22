@@ -12,7 +12,6 @@ class SplashView extends GetView<SplashController> {
 
   @override
   Widget build(BuildContext context) {
-    controller.initializeApp();
     return Scaffold(
       body: Center(
         child: AnimationConfiguration.synchronized(
