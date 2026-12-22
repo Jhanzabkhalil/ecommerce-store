@@ -29,68 +29,59 @@ class DashboardView extends GetView<DashboardController> {
   }
 
   List<PersistentBottomNavBarItem> _navBarsItems() {
+    final cartController = Get.isRegistered<CartController>()
+        ? Get.find<CartController>()
+        : Get.put(CartController(), permanent: true);
+
     return [
       PersistentBottomNavBarItem(
-        icon: Icon(Icons.home),
-        title: ("Home"),
-        activeColorPrimary: AppColors.primaryColor,
-        inactiveColorPrimary: Colors.grey,
-      ),
-      // PersistentBottomNavBarItem(
-      //   icon: Icon(Icons.favorite),
-      //   title: ("Wishlist"),
-      //   activeColorPrimary: AppColors.primaryColor,
-      //   inactiveColorPrimary: Colors.grey,
-      // ),
-      PersistentBottomNavBarItem(
-        icon: Icon(Icons.category),
-        title: ("Categories"),
+        icon: const Icon(Icons.home),
+        title: "Home",
         activeColorPrimary: AppColors.primaryColor,
         inactiveColorPrimary: Colors.grey,
       ),
       PersistentBottomNavBarItem(
-        icon: badges.Badge(
-          badgeAnimation: badges.BadgeAnimation.rotation(
-            animationDuration: 1.seconds,
-            colorChangeAnimationDuration: 1.seconds,
-            loopAnimation: false,
-            curve: Curves.fastOutSlowIn,
-            colorChangeAnimationCurve: Curves.bounceIn,
-          ),
-          badgeContent: Obx(
-            () =>
-                Get.find<CartController>().cartCount.value == 0
-                    ? SizedBox()
-                    : Text(
-                      Get.find<CartController>().cartCount.value.toString(),
-                      style: TextStyle(color: AppColors.primaryColor),
-                    ),
-          ),
-
-          badgeStyle: badges.BadgeStyle(
-            badgeColor:
-                Get.find<CartController>().cartCount.value == 0
-                    ? Colors.transparent
-                    : AppColors.white,
-          ),
-
-          child: Center(
-            child: Icon(Icons.shopping_cart, color: AppColors.secondaryColor),
+        icon: const Icon(Icons.category),
+        title: "Categories",
+        activeColorPrimary: AppColors.primaryColor,
+        inactiveColorPrimary: Colors.grey,
+      ),
+      PersistentBottomNavBarItem(
+        icon: Obx(
+          () => badges.Badge(
+            showBadge: cartController.cartCount.value > 0,
+            badgeAnimation: badges.BadgeAnimation.rotation(
+              animationDuration: 1.seconds,
+              colorChangeAnimationDuration: 1.seconds,
+              loopAnimation: false,
+              curve: Curves.fastOutSlowIn,
+              colorChangeAnimationCurve: Curves.bounceIn,
+            ),
+            badgeContent: Text(
+              cartController.cartCount.value.toString(),
+              style: const TextStyle(color: AppColors.primaryColor),
+            ),
+            badgeStyle: const badges.BadgeStyle(
+              badgeColor: AppColors.white,
+            ),
+            child: const Center(
+              child: Icon(Icons.shopping_cart, color: AppColors.secondaryColor),
+            ),
           ),
         ),
-        title: ("Cart"),
+        title: "Cart",
         activeColorPrimary: AppColors.primaryColor,
         inactiveColorPrimary: Colors.grey,
       ),
       PersistentBottomNavBarItem(
-        icon: Icon(Icons.message),
-        title: ("Orders"),
+        icon: const Icon(Icons.message),
+        title: "Orders",
         activeColorPrimary: AppColors.primaryColor,
         inactiveColorPrimary: Colors.grey,
       ),
       PersistentBottomNavBarItem(
-        icon: Icon(Icons.person),
-        title: ("Profile"),
+        icon: const Icon(Icons.person),
+        title: "Profile",
         activeColorPrimary: AppColors.primaryColor,
         inactiveColorPrimary: Colors.grey,
       ),
@@ -99,36 +90,31 @@ class DashboardView extends GetView<DashboardController> {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      return PersistentTabView(
-        context,
-        controller: PersistentTabController(initialIndex: 0),
-        screens: _buildScreens(),
-        items: _navBarsItems(),
-        onItemSelected: (int index) {
-          if (index == 3 && isLoggedIn.$) {
-            Get.find<OrderController>().getOrders();
-          }
-          if (index == 1 && isLoggedIn.$) {
-            // Get.find<WishlistController>().getWishlist();
-          }
-          if (index == 2 && isLoggedIn.$) {
-            printLog(
-              'Cart Count: ${Get.find<CartController>().allCartProducts.length}',
-            );
-          }
-        },
-        backgroundColor: Colors.white,
-        handleAndroidBackButtonPress: true,
-        resizeToAvoidBottomInset: true,
-        stateManagement: true,
-        padding: EdgeInsets.zero,
-        decoration: NavBarDecoration(
-          borderRadius: BorderRadius.circular(10.0),
-          colorBehindNavBar: Colors.white,
-        ),
-        navBarStyle: NavBarStyle.style15,
-      );
-    });
+    return PersistentTabView(
+      context,
+      controller: PersistentTabController(initialIndex: 0),
+      screens: _buildScreens(),
+      items: _navBarsItems(),
+      onItemSelected: (int index) {
+        if (index == 3 && isLoggedIn.$ && Get.isRegistered<OrderController>()) {
+          Get.find<OrderController>().getOrders();
+        }
+        if (index == 2 && isLoggedIn.$ && Get.isRegistered<CartController>()) {
+          printLog(
+            'Cart Count: ${Get.find<CartController>().allCartProducts.length}',
+          );
+        }
+      },
+      backgroundColor: Colors.white,
+      handleAndroidBackButtonPress: true,
+      resizeToAvoidBottomInset: true,
+      stateManagement: true,
+      padding: EdgeInsets.zero,
+      decoration: NavBarDecoration(
+        borderRadius: BorderRadius.circular(10.0),
+        colorBehindNavBar: Colors.white,
+      ),
+      navBarStyle: NavBarStyle.style15,
+    );
   }
 }
