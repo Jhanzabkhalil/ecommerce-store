@@ -30,15 +30,13 @@ android {
     }
 
     defaultConfig {
-        // Application ID - use one consistent ID
         applicationId = "com.ousadbazar.bd"
         minSdk = flutter.minSdkVersion
-        targetSdk = 36
+        targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
-        
-        // ProGuard configuration for default config
+
         proguardFiles(
             getDefaultProguardFile("proguard-android-optimize.txt"),
             "proguard-rules.pro"
@@ -56,48 +54,36 @@ android {
 
     buildTypes {
         debug {
-            // Debug build type
             isMinifyEnabled = false
             isShrinkResources = false
             isDebuggable = true
-            isJniDebuggable = true
-            isRenderscriptDebuggable = true
-            isPseudoLocalesEnabled = false
-            isZipAlignEnabled = false
+            isZipAlignEnabled = true
         }
-        
+
         release {
-            // Release build type with ProGuard enabled
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             isDebuggable = false
-            isJniDebuggable = false
-            isRenderscriptDebuggable = false
-            isPseudoLocalesEnabled = false
             isZipAlignEnabled = true
-            
-            // ProGuard configuration files
+
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            
-            // NDK configuration
+
             ndk {
                 abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))
             }
         }
     }
 
-    // Lint options
     lint {
         disable.add("InvalidPackage")
         checkReleaseBuilds = false
         abortOnError = false
     }
 
-    // Packaging options
     packagingOptions {
         pickFirst("**/libc++_shared.so")
         pickFirst("**/libjsc.so")
