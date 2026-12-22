@@ -43,6 +43,7 @@ class HomeController extends BaseController {
   }
 
   void _onScroll() {
+    if (!bestSellingScrollController.hasClients) return;
     if (bestSellingScrollController.position.pixels >=
         bestSellingScrollController.position.maxScrollExtent - 200) {
       if (!isPaginationLoading.value &&
@@ -61,30 +62,46 @@ class HomeController extends BaseController {
   }
 
   Future<void> getHomeData() async {
-    var response = await HomeRepository().getHomeData();
-    if (response.status == 200) {
-      homeElements.clear();
-      homeElements.add(response.data!);
+    try {
+      var response = await HomeRepository().getHomeData();
+      if (response.status == 200 && response.data != null) {
+        homeElements.clear();
+        homeElements.add(response.data!);
+        isLoading.value = false;
+      } else {
+        isLoading.value = false;
+        AppWidgets().getSnackBar(title: 'Error', message: response.message);
+      }
+    } catch (e) {
       isLoading.value = false;
-    } else {
-      AppWidgets().getSnackBar(title: 'Error', message: response.message);
+      printLog('getHomeData error: $e');
     }
   }
 
   Future<void> getCategoriesData() async {
-    isCategoryLoading.value = true;
-    var response = await HomeRepository().getCategoriesData();
-    categoriesData.clear();
-    categoriesData.addAll(response);
-    isCategoryLoading.value = false;
+    try {
+      isCategoryLoading.value = true;
+      var response = await HomeRepository().getCategoriesData();
+      categoriesData.clear();
+      categoriesData.addAll(response);
+    } catch (e) {
+      printLog('getCategoriesData error: $e');
+    } finally {
+      isCategoryLoading.value = false;
+    }
   }
 
   Future<void> getSupplierData() async {
-    isSupplierLoading.value = true;
-    var response = await HomeRepository().getSupplierData();
-    supplierData.clear();
-    supplierData.addAll(response);
-    isSupplierLoading.value = false;
+    try {
+      isSupplierLoading.value = true;
+      var response = await HomeRepository().getSupplierData();
+      supplierData.clear();
+      supplierData.addAll(response);
+    } catch (e) {
+      printLog('getSupplierData error: $e');
+    } finally {
+      isSupplierLoading.value = false;
+    }
   }
 
   Future<void> getBestSellingProducts({bool isLoadMore = false}) async {
@@ -94,21 +111,20 @@ class HomeController extends BaseController {
       isPaginationLoading.value = true;
     }
 
-
+    try {
       var response = await HomeRepository().getBestSellingProducts(
         bestSellingCurrentPage.value,
       );
 
-      if (response.data!.isNotEmpty) {
-        bestSellingTotalPage.value = response.total!;
+      final items = response.data ?? [];
+      if (items.isNotEmpty) {
+        bestSellingTotalPage.value = response.total ?? 1;
 
         if (isLoadMore) {
-          // Append new products to existing list
-          bestSellingProducts.addAll(response.data ?? []);
+          bestSellingProducts.addAll(items);
         } else {
-          // Replace existing products
           bestSellingProducts.clear();
-          bestSellingProducts.addAll(response.data ?? []);
+          bestSellingProducts.addAll(items);
         }
 
         printLog('Best Selling Products: ${bestSellingProducts.length}');
@@ -122,10 +138,12 @@ class HomeController extends BaseController {
           );
         }
       }
-
+    } catch (e) {
+      printLog('getBestSellingProducts error: $e');
+    } finally {
       isLoading.value = false;
       isPaginationLoading.value = false;
-
+    }
   }
 
   // Load specific page
